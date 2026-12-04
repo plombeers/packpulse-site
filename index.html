@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PackPulse: live card scanning for pack openings</title>
+<meta name="description" content="Point your phone, rip the pack, and see every card's price the moment it hits the table. No lining cards up in a frame.">
+<meta property="og:title" content="PackPulse">
+<meta property="og:description" content="Live card scanning for pack openings. See every card's price the moment you pull it.">
+<meta property="og:image" content="https://getpackpulse.com/icon.png">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090c;--bg2:#10142a;--panel:#121627;--line:#232a40;--ink:#f3f5fa;--mute:#a3abc2;--pink:#ff5a8f;--purple:#7b2cff;--cyan:#22e3c4;--gold:#ffc83d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,18px,env(safe-area-inset-left));padding-right:max(5vw,18px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:20px}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn-main{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;box-shadow:0 6px 24px #ff5a8f40}
+.btn-main:hover{filter:brightness(1.1)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--cyan)}
+
+/* hero */
+.hero{position:relative;background:radial-gradient(1200px 600px at 75% 10%,#2a1850 0%,transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg));overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center;padding-block:40px 80px}
+.hero h1{font-size:clamp(40px,5.4vw,66px)}
+.hero h1 .glow{background:linear-gradient(90deg,var(--cyan),#7ff5e2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--mute);max-width:34em;margin:22px 0 30px}
+.pulse-line{position:absolute;left:0;right:0;bottom:10px;height:90px;pointer-events:none;opacity:.35}
+.pulse-line path{stroke:var(--cyan);stroke-width:3;fill:none;stroke-dasharray:2400;stroke-dashoffset:2400;animation:beat 4s linear infinite}
+@keyframes beat{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.pulse-line path{animation:none;stroke-dashoffset:0}}
+
+/* signup */
+.signup{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
+.signup input{flex:1 1 220px;min-height:50px;border-radius:999px;border:1px solid var(--line);background:#0c1020;color:var(--ink);font:16px Inter,sans-serif;padding:0 20px}
+.signup input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.thanks{color:var(--cyan);font-weight:600}
+
+/* phone */
+.phone{justify-self:center;width:min(330px,100%);aspect-ratio:9/18.5;border-radius:44px;background:#000;padding:12px;box-shadow:0 0 0 2px #2b3250,0 40px 80px #0009,0 0 120px #7b2cff40;position:relative}
+.screen{height:100%;border-radius:34px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+.status{display:flex;justify-content:space-between;padding:12px 22px 4px;font-weight:600;font-size:13px}
+.island{width:90px;height:24px;background:#000;border-radius:20px;margin:0 auto}
+.pm-head{padding:10px 16px 8px;display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line)}
+.pm-head small{color:var(--mute);display:block;font-size:12px}
+.pm-total{font:700 26px "Space Grotesk",sans-serif;color:var(--cyan)}
+.cam{margin:10px 12px;border-radius:16px;height:30%;background:linear-gradient(160deg,#1c2140,#0b0e1c);position:relative;display:grid;place-items:center;overflow:hidden}
+.cam .card{width:34%;aspect-ratio:63/88;border-radius:8px;background:linear-gradient(135deg,#ffd85c,#ff5a8f 55%,#7b2cff);box-shadow:0 0 0 3px #fff2,0 8px 20px #0008;transform:rotate(-7deg)}
+.cam .tag{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--gold);color:var(--gold);padding:4px 12px;border-radius:999px;font-weight:700;white-space:nowrap}
+.pulls{flex:1;padding:0 12px 12px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.pull{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:7px 10px}
+.pull i{display:block;width:30px;height:42px;border-radius:4px}
+.pull b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pull span{color:var(--mute);font-size:11.5px}
+.pull em{font-style:normal;font-weight:700;white-space:nowrap}
+.pull.hit{outline:1.5px solid var(--gold);background:#2a2210}
+.pull.hit em{color:var(--gold)}
+
+/* sections */
+section{padding-block:clamp(56px,8vw,100px)}
+.kicker{color:var(--cyan);font-weight:600;margin:0 0 10px}
+h2{font-size:clamp(32px,4.2vw,50px);max-width:18em}
+.sub{color:var(--mute);max-width:40em;margin:16px 0 0}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+.feat svg{width:44px;height:44px;margin-bottom:14px}
+.feat h3{font-size:21px;margin-bottom:8px}
+.feat p{margin:0;color:var(--mute);font-size:16px}
+
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
+.cmp{border-radius:20px;padding:26px;border:1px solid var(--line)}
+.cmp h3{font-size:20px;margin-bottom:14px}
+.cmp ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.cmp li{display:flex;gap:10px;color:var(--mute)}
+.cmp li::before{content:"";flex:0 0 18px;height:18px;margin-top:4px;border-radius:50%;background:#2b3250}
+.cmp.us{background:linear-gradient(160deg,#1a1440,#0e1024);border-color:#4a2c90}
+.cmp.us li{color:var(--ink)}
+.cmp.us li::before{background:var(--cyan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.5 2.5L13 6.5' stroke='%2307090c' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+
+.stream{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.overlay{aspect-ratio:16/9;border-radius:18px;background:linear-gradient(135deg,#232a4a,#0b0e1c);position:relative;overflow:hidden;border:1px solid var(--line)}
+.overlay .hands{position:absolute;inset:auto 0 0 0;height:55%;background:radial-gradient(ellipse at 50% 120%,#3a2a24 0%,transparent 70%)}
+.overlay .card{position:absolute;left:42%;top:18%;width:18%;aspect-ratio:63/88;border-radius:8px;background:linear-gradient(135deg,#7ff5e2,#22e3c4 40%,#7b2cff);transform:rotate(5deg);box-shadow:0 10px 30px #0009}
+.overlay .live{position:absolute;top:14px;left:14px;background:#e5243b;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:6px}
+.overlay .lower{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;background:#07090cd9;border:1px solid #4a2c90;border-radius:12px;padding:10px 14px;gap:10px}
+.overlay .lower b{font:700 clamp(14px,1.8vw,18px) "Space Grotesk",sans-serif;white-space:nowrap}
+.overlay .lower em{font-style:normal;color:var(--gold);font:700 clamp(16px,2.2vw,22px) "Space Grotesk",sans-serif;white-space:nowrap}
+.overlay .lower small{color:var(--mute);display:block;font-size:12px}
+
+.cta{text-align:center;background:radial-gradient(900px 420px at 50% 100%,#2a1850,transparent 70%)}
+.cta h2{margin:0 auto}
+.cta .signup{margin:30px auto 0;justify-content:center}
+
+footer{border-top:1px solid var(--line);padding-block:30px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media(max-width:900px){
+  .hero-grid,.stream{grid-template-columns:minmax(0,1fr)}
+  .hero-grid{padding-block:20px 60px;gap:40px}
+  .features{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .features,.compare{grid-template-columns:minmax(0,1fr)}
+  nav .btn{display:none}
+  .phone{width:min(290px,100%)}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="pulse-line" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 60 H620 L660 60 L690 10 L730 110 L760 40 L780 60 H1600"/>
+  </svg>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><img src="icon.png" alt="">PackPulse</a>
+      <a class="btn btn-ghost" href="#join">Join the beta</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <h1>Know what you pulled <span class="glow">the second you pull it.</span></h1>
+        <p class="lede">PackPulse watches your pack opening through your phone's camera and prices every card as it hits the table. No lining cards up in a frame. Just rip.</p>
+        <form class="signup" data-signup>
+          <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" autocomplete="email">
+          <button class="btn btn-main" type="submit">Get early access</button>
+        </form>
+        <p class="note">Free beta for iPhone and Android, opening soon. One email when it's ready, nothing else.</p>
+      </div>
+
+      <div class="phone" aria-label="PackPulse pack mode on a phone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="island"></span><span>100%</span></div>
+          <div class="pm-head"><div><small>Pack 3 · 7 cards</small><b>Pack opening</b></div><div class="pm-total">$118.40</div></div>
+          <div class="cam"><div class="card"></div><div class="tag">Hit! $84.20</div></div>
+          <div class="pulls">
+            <div class="pull hit"><i style="background:linear-gradient(135deg,#ffd85c,#ff5a8f 55%,#7b2cff)"></i><div><b>Special illustration rare</b><span>#199 · Near mint</span></div><em>$84.20</em></div>
+            <div class="pull"><i style="background:linear-gradient(135deg,#7ff5e2,#2a7bd8)"></i><div><b>Ultra rare ex</b><span>#161 · Near mint</span></div><em>$19.75</em></div>
+            <div class="pull"><i style="background:linear-gradient(135deg,#c9b6ff,#6d4ad8)"></i><div><b>Illustration rare</b><span>#178 · Japanese</span></div><em>$9.10</em></div>
+            <div class="pull"><i style="background:linear-gradient(135deg,#9aa3b8,#4c5470)"></i><div><b>Reverse holo</b><span>#042</span></div><em>$2.65</em></div>
+            <div class="pull"><i style="background:linear-gradient(135deg,#9aa3b8,#4c5470)"></i><div><b>Common</b><span>#118</span></div><em>$0.40</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What it does</p>
+    <h2>Built for the moment the pack opens.</h2>
+    <div class="features">
+      <div class="feat">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#22e3c4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14V8h6M32 8h6v6M38 30v6h-6M12 36H6v-6"/><path d="M8 22h9l3-6 4 12 3-6h9"/></svg>
+        <h3>Live pack scan</h3>
+        <p>Flip cards in front of the camera at your normal pace. Each one is recognized and priced, and the pack total adds up as you go.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#ff5a8f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 34l9-10 7 5 9-13 7 5"/><path d="M6 38h32"/></svg>
+        <h3>Your collection's pulse</h3>
+        <p>Everything you pull goes into a portfolio with today's value, weekly moves and your biggest gainers.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#ffc83d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="20" height="28" rx="3"/><rect x="16" y="10" width="20" height="28" rx="3" fill="#07090c"/><path d="M22 20h8M22 25h8M22 30h5"/></svg>
+        <h3>English and Asian cards</h3>
+        <p>English, Japanese, Chinese and Korean prints, with prices for each language instead of a guess.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#7ff5e2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="14"/><path d="M22 14v8l5 4"/></svg>
+        <h3>Prices that keep up</h3>
+        <p>Values update from recent sales every day, so a card that spiked last week shows it.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#c9b6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6l3.5 9.5L35 19l-9.5 3.5L22 32l-3.5-9.5L9 19l9.5-3.5z"/><path d="M34 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></svg>
+        <h3>Should I sell or grade?</h3>
+        <p>Ask about any card and get a plain-English read on its price trend and whether grading is worth it.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#ff5a8f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="34" height="22" rx="3"/><path d="M15 37h14M22 31v6"/><circle cx="13" cy="16" r="2.5" fill="#ff5a8f" stroke="none"/></svg>
+        <h3>Stream overlay</h3>
+        <p>Show each pull's price on screen for your viewers, straight from your streaming camera.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:linear-gradient(180deg,transparent,#0c0f1d 30%,#0c0f1d 70%,transparent)">
+  <div class="wrap">
+    <p class="kicker">Why it's different</p>
+    <h2>Other scanners make you stop. PackPulse keeps up.</h2>
+    <div class="compare">
+      <div class="cmp">
+        <h3>Most card scanner apps</h3>
+        <ul>
+          <li>Line each card up inside a frame</li>
+          <li>Tap to scan, one card at a time</li>
+          <li>English cards only, or rough guesses for the rest</li>
+          <li>Pricing after the fact</li>
+        </ul>
+      </div>
+      <div class="cmp us">
+        <h3>PackPulse</h3>
+        <ul>
+          <li>Cards anywhere in view, at any angle</li>
+          <li>The whole pack scanned while you open it</li>
+          <li>Japanese, Chinese and Korean cards priced properly</li>
+          <li>Pack total live, hits called out as they land</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stream">
+    <div>
+      <p class="kicker">For streamers</p>
+      <h2>Your viewers see the price before you do.</h2>
+      <p class="sub">Run breaks or openings on stream? PackPulse reads the cards from your camera and puts each pull's price on screen. Works with OBS on a computer, or on a second phone beside your stream.</p>
+    </div>
+    <div class="overlay" aria-label="Example of the stream overlay">
+      <div class="hands"></div><div class="card"></div>
+      <span class="live">LIVE</span>
+      <div class="lower"><div><b>Ultra rare ex</b><small>Pack 6 total $57.30</small></div><em>$19.75</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="join">
+  <div class="wrap">
+    <h2>Be first in line.</h2>
+    <p class="sub" style="margin-inline:auto">We're opening the beta to a small group of collectors and streamers first. Leave your email and we'll send you an invite.</p>
+    <form class="signup" data-signup>
+      <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" autocomplete="email">
+      <button class="btn btn-main" type="submit">Join the beta</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 PackPulse</span>
+    <span>PackPulse is an independent app, not affiliated with or endorsed by Nintendo, The Pokémon Company or Game Freak. Prices are estimates.</span>
+  </div>
+</footer>
+
+<script>
+// Beta sign-ups go to SIGNUP_URL (a form service) once it's set; until then the button says thanks.
+const SIGNUP_URL = "";
+document.querySelectorAll("[data-signup]").forEach(form => {
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    try {
+      if (SIGNUP_URL) {
+        const r = await fetch(SIGNUP_URL, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ email }) });
+        if (!r.ok) throw new Error();
+      }
+      const p = document.createElement("p");
+      p.className = "thanks";
+      p.textContent = "You're on the list. We'll email you when the beta opens.";
+      form.replaceWith(p);
+    } catch {
+      btn.disabled = false;
+      btn.textContent = "Try again";
+    }
+  });
+});
+</script>
+</body>
+</html>
