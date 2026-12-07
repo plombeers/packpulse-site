@@ -108,6 +108,8 @@ h2{font-size:clamp(32px,4.2vw,50px);max-width:18em}
 
 footer{border-top:1px solid var(--line);padding-block:30px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--ink,#fff)}
 
 @media(max-width:900px){
   .hero-grid,.stream{grid-template-columns:minmax(0,1fr)}
@@ -255,7 +257,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <footer>
   <div class="wrap">
-    <span>© 2026 PackPulse</span>
+    <span>© 2026 PackPulse · <a href="mailto:hello@getpackpulse.com">hello@getpackpulse.com</a></span>
     <span>PackPulse is an independent app, not affiliated with or endorsed by Nintendo, The Pokémon Company or Game Freak. Prices are estimates.</span>
   </div>
 </footer>
